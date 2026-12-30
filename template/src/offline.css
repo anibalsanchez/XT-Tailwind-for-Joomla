@@ -1,0 +1,85 @@
+/*! XT Tailwind CSS — offline page stylesheet (Tailwind CSS 4.3). */
+@import "tailwindcss" source(none);
+@source "../offline.php";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-900: #312e81;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -18px rgb(15 23 42 / 0.25);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body.site {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background: radial-gradient(circle at top left, var(--color-brand-100), transparent 55%), #f8fafc;
+    line-height: 1.65;
+  }
+  a { color: var(--color-brand-600); }
+  img { max-width: 100%; height: auto; }
+  button, input { font: inherit; }
+}
+
+@layer components {
+  .outer {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+  }
+  .offline-card {
+    width: min(100%, 32rem);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+  .offline-card .header h1 { margin: 0 0 0.5rem; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; }
+  .offline-card .header p { margin: 0 0 1rem; color: #475569; }
+  .logo-icon { display: flex; justify-content: center; margin: 1rem auto; }
+  .logo-icon svg { width: 5rem; height: 5rem; }
+  .login form { display: grid; gap: 0.75rem; text-align: start; }
+  .login label { display: block; margin-top: 0.5rem; color: #334155; font-size: 0.9rem; font-weight: 600; }
+  .form-control {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.65rem;
+    background: #fff;
+    color: #0f172a;
+    font-size: 0.95rem;
+  }
+  .form-control:focus { outline: 0; border-color: var(--color-brand-600); box-shadow: 0 0 0 3px var(--color-brand-200); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.65rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--color-brand-600), var(--color-brand-700)); color: #fff; }
+  .btn-secondary { background: #fff; border-color: #e2e8f0; color: #334155; }
+  .btn-secondary:hover { background: #f1f5f9; }
+  .w-100 { width: 100% !important; }
+  .mt-4 { margin-top: 1rem !important; }
+  .form-group { display: grid; gap: 0.4rem; }
+  .mod-login__submit { margin-top: 0.25rem; }
+}

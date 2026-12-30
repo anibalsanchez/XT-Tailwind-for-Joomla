@@ -1,24 +1,15 @@
-# Composer
-vendor/
-composer*.lock
-
 # Node.js
 node_modules/
 
 # Build files - Release directory
 /build/release
 
-# Version and manifest files
-/library/*.xml
+# Generated manifests
 /package/*.xml
 /template/*.xml
 
+# Generated template CSS (static JS and images remain tracked)
+/template/media/css/
+
 package-lock.json
-
-library/lib_xttailwind.xml
-package/pkg_xttailwind.xml
-
-template/css/template.js
-template/css/template.css
-template/dist/main.css
-template/dist/main.js
+.php-cs-fixer.cache

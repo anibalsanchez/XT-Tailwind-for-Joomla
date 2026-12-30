@@ -1,159 +1,94 @@
 # XT Tailwind for Joomla
 
-For future reference:
+![XT Tailwind CSS home page](docs/screenshots/template-thumbnail.jpg)
 
-- [Tailwind CSS v3 for Joomla 4 is here!](https://blog.anibalhsanchez.com/en/blogging/81-tailwind-css-v3-for-joomla-4-is-here.html)
-- [Tailwind CSS has arrived at the Joomla scene](https://blog.anibalhsanchez.com/en/10-blogging/lost-and-found/47-tailwind-css-has-arrived-at-the-joomla-scene.html)
+Joomla 6 site template with a modern **Tailwind CSS 4.3** design and **Cassiopeia-compatible** markup, packaged as `pkg_xttailwind` (`tpl_xttailwind`). It installs template assets through Joomla's native WebAssetManager and serves as a development reference for Joomla 6 templates.
+
+> **Working in this repository?** Read [`AGENTS.md`](AGENTS.md) first.
+> **Style and implementation reference:** see [`docs/`](docs/README.md).
+
+## What's in the package
+
+| Piece | Role |
+|---|---|
+| `tpl_xttailwind` (site template) | Cassiopeia-compatible entry points (`index.php`, `component.php`, `error.php`, `offline.php`), 18 positions, 12 params, HTML overrides, vanilla JS and a Tailwind CSS 4.3 stylesheet |
+| `pkg_xttailwind` (package) | Joomla 6 package wrapping the template; minimum PHP 8.3 and Joomla 6.0 |
+
+## How it works
+
+- Template entry points use `$this->getWebAssetManager()` with `template.xttailwind.ltr`/`.rtl` presets, `template.active`, `template.user`, `template.active.language`, `template.offline`, `fontawesome` and `searchtools`, then render `<jdoc:include type="styles" />` and `<jdoc:include type="scripts" />`.
+- Assets are registered in `template/joomla.asset.json` and installed with the template under `media/templates/site/xttailwind/` (`css/`, `js/`, `images/`).
+- Module positions mirror Cassiopeia: `topbar`, `below-top`, `menu`, `search`, `banner`, `top-a`, `top-b`, `main-top`, `main-bottom`, `breadcrumbs`, `sidebar-left`, `sidebar-right`, `bottom-a`, `bottom-b`, `footer`, `debug`, `error-403`, `error-404`.
+- Template params mirror Cassiopeia: `brand`, `logoFile`, `siteTitle`, `siteDescription`, `useFontScheme`, `systemFontBody`, `systemFontHeading`, `noteFontScheme`, `colorName`, `fluidContainer`, `stickyHeader`, `backTop`.
+- The stylesheet is authored with Tailwind CSS 4.3 CSS-first practices in `template/src/` (`@import "tailwindcss" source(none)`, `@theme`, `@source`, component compatibility layers) and built with `@tailwindcss/cli` on Node 24 LTS.
+
+## Repository map
+
+```
+build/                     build sources and generated release output
+  templates/               manifest + installer sources rendered by the build
+  translations/            template language-file sources
+  release/                 packaged zip + extracted pkg_xttailwind_v<version>/ + checksum and release note (gitignored)
+package/                   generated package manifest/installer + LICENSE.txt
+template/                  in-repo template source (entry points, html overrides, language, src/)
+  joomla.asset.json        native WebAssetManager asset registry
+  src/                     Tailwind CSS 4.3 sources (styles.css, rtl.css, offline.css, editor.css, searchtools.css, global/)
+  media/css/               generated stylesheets (gitignored)
+  media/js/                static Cassiopeia-compatible vanilla JS (tracked)
+  media/images/            logo, form arrows, template preview/thumbnail (tracked)
+docs/                      style guide, implementation decisions and screenshots
+scripts/                   Node 24 build, class-coverage, verification and preflight check scripts
+```
+
+## Build and release
+
+Requirements: **Node.js 24 LTS**, npm, PHP 8.3+ (tested on PHP 8.4).
+
+```sh
+make install        # npm install --no-audit --no-fund (Node 24 LTS)
+make build          # Tailwind CSS 4.3 build -> render manifests/language -> guards -> zip
+make verify         # source scan, manifest/archive checks, coverage, php -l, preflight simulation
+make preflight-check
+```
+
+Run `make` for the full target list (`install`, `build`, `release`, `build-css`, `verify`, `test`, `coverage`, `preflight-check`, `lint`, `cs-check`, `cs-fix`, `rector`, `rector-apply`, `check-runtime`, `clean`). The equivalent npm scripts are also available. `cs-check`/`cs-fix` and `rector`/`rector-apply` expect the PHP dev tools in `vendor/bin/` (override with `PHP_CS_FIXER=...` or `RECTOR=...`).
+
+- `npm run build` runs `scripts/build.mjs`: it builds all CSS with `@tailwindcss/cli`, renders `build/templates/**` and `build/translations/**` from the committed build-vars file `.env-dist` (18 public build variables), validates rendered token/undefined guards, runs the class-contract coverage check, stages the installable files and writes `build/release/pkg_xttailwind_v<RELEASE_VERSION>.zip` plus the extracted `build/release/pkg_xttailwind_v<RELEASE_VERSION>/` directory.
+- Running the build recreates `build/release/`. After the final clean build, the release includes `pkg_xttailwind_v<version>.zip.sha256` and `RELEASE-NOTES-v<version>.md` beside the zip; recreate them after any rebuild.
+- `build/templates/**` and `build/translations/**` are the manifest/language sources. The build renders them into `template/templateDetails.xml`, `template/language/en-GB/tpl_xttailwind*.ini`, `package/pkg_xttailwind.xml`, `package/script.xttailwind.php` and `template/media/css/**`.
+- `template/media/js/**` and `template/media/images/**` are static tracked assets. `template/media/css/**` is generated and gitignored.
+- `editor.css` is included because Joomla 6 TinyMCE resolves `media/templates/site/<template>/css/editor.css` for the active site template.
+- Build-vars: edit `.env-dist` (`EXTENSION_*`, `RELEASE_VERSION`, copyrights; derived `DATE`/`YEAR`). `XT_ENV_FILE` or a local `.env` can override the build-vars source.
+
+### Template development
+
+- Edit styles only in `template/src/`; run `npm run build:css` for a CSS-only build.
+- Edit manifest/installer/language sources only in `build/templates/` and `build/translations/`.
+- `npm run coverage` checks the generated stylesheet against the template's Cassiopeia class-coverage target (currently 282/282 classes covered).
+- Browser floor: Chrome 111, Safari 16.4, Firefox 128 (Tailwind CSS 4.3 requirement).
+
+## Verification and Joomla 6 testing
+
+Verification is repo-local build gates plus manual installation and testing on Joomla 6.
+
+Template features, screenshots and verification details are documented in [`docs/`](docs/README.md).
+
+## Documentation
+
+- [Documentation index and screenshots](docs/README.md)
+- [Template style](docs/style.md): Standard Indigo/Slate and Alternative
+  Teal/Amber palettes, typography, spacing, components and accessibility.
+- [Implementation decisions](docs/implementation.md): native WAM assets,
+  Tailwind CLI build, packaging, installer and verification decisions.
+
+## Links
+
+- [Tailwind CSS](https://tailwindcss.com)
+- [Joomla Web Asset Manager](https://manual.joomla.org/docs/next/general-concepts/web-asset-manager/)
 - [anibalsanchez/XT-TailwindCSS-Starter](https://github.com/anibalsanchez/XT-TailwindCSS-Starter)
-- [FAQ - XT Tailwind for Joomla](https://blog.anibalhsanchez.com/en/10-blogging/lost-and-found/55-faq-xt-tailwind-for-joomla.html). Questions and Answers about Tailwind on Joomla.
-
-**Prerequisites**: Before you use this template, you must install [Node.js](https://nodejs.org/).
-
-The project has two repositories:
-
-- **The Joomla extension build files**, in this repository: [anibalsanchez/XT-Tailwind-for-Joomla](https://github.com/anibalsanchez/XT-Tailwind-for-Joomla)
-- **The Tailwind template itself**, in this repository: [anibalsanchez/xt-tailwind-for-joomla-template](https://github.com/anibalsanchez/xt-tailwind-for-joomla-template). The dependency is managed with the composer plugin [mnsami/composer-custom-directory-installer](https://github.com/mnsami/composer-custom-directory-installer) to download the template files in the `template` folder.
-
-To develop and design in the context of the template, please go to [anibalsanchez/xt-tailwind-for-joomla-template](https://github.com/anibalsanchez/xt-tailwind-for-joomla-template).
-
-## The Joomla extension build files
-
-To build the extension to create the installer package:
-
-For more information about the build scripts, please, visit [anibalsanchez/extly-buildfiles-for-joomla](https://github.com/anibalsanchez/extly-buildfiles-for-joomla).
-
-```bash
-# Using npm
-npm install
-npm run build
-```
-
-There is a also a script with everything that must be done for each build to be sure that everything is updated to the latest version:
-
-```bash
-./build/build_core.sh
-```
-
-These steps create the installable package in the `build/release` directory.
-
-The original XT build files, used to build the extension, can be found here [anibalsanchez/extly-buildfiles-for-joomla](https://github.com/anibalsanchez/extly-buildfiles-for-joomla).
-
-## Changelog
-
-### 7.0.0
-
-- Upgrade to Tailwind CSS v3
-- Usability improvements, optimizations and code styling
-
-### 6.0.0
-
-- Review for Joomla 4. Updates to the Pagination, Languages and Breadcrumbs modules
-- Usability improvements, optimizations and code styling
-
-### 5.0.0
-
-- Update to Tailwind CSS v2.0.2
-- Clean dependencies to have Tailwind CSS and WebPack
-- Purge with Tailwind CSS
-- Remove @fullhuman/postcss-purgecss
-- Remove @tailwindcss/custom-forms
-- Integrate @tailwindcss/aspect-ratio
-- Integrate @tailwindcss/forms
-- Integrate @tailwindcss/line-clamp
-- Usability improvements, optimizations and code styling
-
-### 4.0.0
-
-- Reorganization of the project in two repositories
-- Update @tailwindcss/custom-forms 0.2.1
-- Update @tailwindcss/typography 0.2.0
-- Update @tailwindcss/ui 0.5.0
-- Update Tailwind CSS 1.6.2
-
-### 3.7.0
-
-- Update Tailwind 1.5.2
-- Add Typography plugin
-
-### 3.6.0
-
-- Component, Error and Off-line pages
-
-### 3.5.0
-
-- Add XT Renderers library
-
-### 3.4.0
-
-- Update to Tailwind CSS v1.4
-- Reorganization of the build scripts
-
-### 3.3.5
-
-- Update to Tailwind CSS v1.3.5
-
-### 3.3.0
-
-Update to Tailwind CSS v1.2.0, including Tailwind UI support.
-
-- Tailwind CSS v1.2.0
-- Support of [Tailwind UI](https://tailwindui.com/)
-- Addition of PostCSS best practices, [postcss-import](https://www.npmjs.com/package/postcss-import) and [postcss-nested](https://www.npmjs.com/package/postcss-nested)
-- Minimum tailwind.config.js
-- Pagination Component implementation
-
-### 3.2.0
-
-- Support of Proxy Mode for Webpack / Tailwind CSS
-- Webpack Proxy support
-
-### 3.1.0
-
-- Minor library updates
-- Styling
-
-### 3.0.0
-
-- Implementation of the [HTML Asset Tags Builder](https://github.com/anibalsanchez/extly-html-asset-tags-builder)
-  - InlineScriptTag
-  - InlineStyleTag
-  - LinkCriticalStylesheetTag
-  - LinkPreloadStylesheetTag
-  - LinkStylesheetTag
-  - ScriptTag
-
-### 2.1.0
-
-- Update to Tailwind CSS v1.1.0
-
-### 2.0.3
-
-- Update to Tailwind CSS v1.0.3
-
-### 2.0.0
-
-- Update to Tailwind CSS v1.0.0-beta.1
-
-### 1.0.0
-
-- Initial version
-- Tailwind CSS v0.7.4.
-
-## Acknowledgements
-
-- [Tailwind CSS](https://tailwindcss.com) - The Utility-First CSS Framework. A project by Adam Wathan (@adamwathan), Jonathan Reinink (@reinink), David Hemphill (@davidhemphill) and Steve Schoger (@steveschoger).
-- [Webpack](https://webpack.js.org/)
-- [PostCSS](https://postcss.org/)
-- [cssnano](https://cssnano.co/)
-- [Purgecss](https://www.purgecss.com)
 
 ## Copyright & License
 
-- Copyright (c)2012-2025 Extly, CB. All rights reserved.
-- Distributed under the GNU General Public License version 3 or later; see LICENSE
-- This project is dedicated to [Andrea Gentil](http://www.twitter.com/andreagentil) ;-D
-
-
-'/library/vendor_prefixed
-'/xttailwind/vendor_prefixed
-
+- Copyright (c)2012-2026 Extly, CB. All rights reserved.
+- Distributed under the GNU General Public License version 3 or later; see LICENSE.
+- This project is dedicated to [Andrea Gentil](https://www.twitter.com/andreagentil).

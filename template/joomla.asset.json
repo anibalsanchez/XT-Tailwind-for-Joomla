@@ -1,0 +1,110 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "xttailwind",
+  "version": "10.0.0",
+  "description": "Assets for XT Tailwind CSS, the Joomla 6 Cassiopeia-compatible Tailwind template.",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "template.xttailwind.ltr",
+      "description": "The stylesheet used when the site is left to right (LTR).",
+      "type": "style",
+      "uri": "template.css",
+      "dependencies": [
+        "fontawesome"
+      ]
+    },
+    {
+      "name": "template.xttailwind.rtl",
+      "description": "The stylesheet used when the site is right to left (RTL).",
+      "type": "style",
+      "uri": "template-rtl.css",
+      "dependencies": [
+        "fontawesome"
+      ]
+    },
+    {
+      "name": "template.offline",
+      "description": "The stylesheet used when the site is offline and offline.php is used.",
+      "type": "style",
+      "uri": "offline.css"
+    },
+    {
+      "name": "template.active.language",
+      "description": "Language-specific stylesheet hook for the active template.",
+      "type": "style",
+      "uri": "",
+      "class": "LangActiveAssetItem",
+      "dependencies": [
+        "template.active"
+      ]
+    },
+    {
+      "name": "template.user",
+      "description": "Optional user stylesheet for template overrides.",
+      "type": "style",
+      "uri": "user.css",
+      "weight": 500,
+      "dependencies": [
+        "template.active",
+        "template.active.language"
+      ]
+    },
+    {
+      "name": "template.xttailwind",
+      "description": "The JavaScript used by the template.",
+      "type": "script",
+      "uri": "template.js",
+      "attributes": {
+        "type": "module"
+      },
+      "dependencies": [
+        "core"
+      ]
+    },
+    {
+      "name": "template.active",
+      "description": "A dummy asset extensions can depend on for the active template.",
+      "type": "script",
+      "uri": "",
+      "dependencies": [
+        "template.xttailwind"
+      ]
+    },
+    {
+      "name": "template.user",
+      "description": "Optional user JavaScript for template overrides.",
+      "type": "script",
+      "uri": "user.js",
+      "dependencies": [
+        "template.active"
+      ]
+    },
+    {
+      "name": "template.xttailwind.ltr",
+      "type": "preset",
+      "dependencies": [
+        "template.xttailwind.ltr#style",
+        "template.xttailwind#script"
+      ]
+    },
+    {
+      "name": "template.xttailwind.rtl",
+      "type": "preset",
+      "dependencies": [
+        "template.xttailwind.rtl#style",
+        "template.xttailwind#script"
+      ]
+    },
+    {
+      "name": "searchtools",
+      "type": "style",
+      "uri": "system/searchtools/searchtools.min.css"
+    },
+    {
+      "name": "fontawesome",
+      "type": "style",
+      "uri": "system/joomla-fontawesome.min.css"
+    }
+  ]
+}

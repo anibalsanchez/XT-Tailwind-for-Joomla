@@ -1,0 +1,53 @@
+/*! XT Tailwind CSS — Joomla searchtools styles (Tailwind CSS 4.3). */
+@import "tailwindcss" source(none);
+
+@layer components {
+  .js-stools { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .js-stools-container-bar,
+  .js-stools-container-filters,
+  .js-stools-container-list,
+  .js-stools-container-selector {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.85rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  }
+  .js-stools-field-filter,
+  .js-stools-field-list,
+  .js-stools-field-selector,
+  .js-stools-search-string { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .js-stools input[type="text"],
+  .js-stools input[type="search"],
+  .js-stools select {
+    padding: 0.45rem 0.65rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.55rem;
+    background: #fff;
+    color: #0f172a;
+    font-size: 0.875rem;
+  }
+  .js-stools input:focus,
+  .js-stools select:focus { outline: 0; border-color: var(--color-brand-600, #4f46e5); box-shadow: 0 0 0 3px var(--color-brand-200, #c7d2fe); }
+  .js-stools-btn-filter,
+  .js-stools-btn-clear,
+  .js-stools-button-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.55rem;
+    background: #fff;
+    color: #334155;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .js-stools-btn-clear:hover,
+  .js-stools-btn-filter:hover { background: #f1f5f9; }
+}

@@ -1,169 +1,82 @@
 <?php
 
-/*
- * @package     XT Tailwind for Joomla
+/**
+ * @package     Joomla.Site
+ * @subpackage  Templates.xttailwind
  *
- * @author      Extly, CB. <team@extly.com>
- * @copyright   Copyright (c)2012-2025 Extly, CB. All rights reserved.
- * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL
- *
- * @see         https://www.extly.com
+ * @copyright   (C) 2017 Open Source Matters, Inc. <https://www.joomla.org>
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-defined('_JEXEC') || exit;
+defined('_JEXEC') or die;
 
-if (!@include_once(JPATH_ROOT.'/libraries/xttailwind/vendor/autoload.php')) {
-    return;
+use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
+
+/** @var Joomla\CMS\Document\HtmlDocument $this */
+
+$app = Factory::getApplication();
+$wa  = $this->getWebAssetManager();
+
+// Color Theme
+$paramsColorName = $this->params->get('colorName', 'colors_standard');
+$assetColorName  = 'theme.' . $paramsColorName;
+$wa->registerAndUseStyle($assetColorName, 'global/' . $paramsColorName . '.css');
+
+// Use a font scheme if set in the template style options
+$paramsFontScheme = $this->params->get('useFontScheme', false);
+$fontStyles       = '';
+
+if ($paramsFontScheme) {
+    if (stripos((string) $paramsFontScheme, 'https://') === 0) {
+        $this->getPreloadManager()->preconnect('https://fonts.googleapis.com/', ['crossorigin' => 'anonymous']);
+        $this->getPreloadManager()->preconnect('https://fonts.gstatic.com/', ['crossorigin' => 'anonymous']);
+        $this->getPreloadManager()->preload($paramsFontScheme, ['as' => 'style', 'crossorigin' => 'anonymous']);
+        $wa->registerAndUseStyle('fontscheme.current', $paramsFontScheme, [], ['rel' => 'lazy-stylesheet', 'crossorigin' => 'anonymous']);
+
+        if (preg_match_all('/family=([^?:]*):/i', (string) $paramsFontScheme, $matches) > 0) {
+            $fontStyles = '--xttailwind-font-family-body: "' . str_replace('+', ' ', $matches[1][0]) . '", sans-serif;
+			--xttailwind-font-family-headings: "' . str_replace('+', ' ', $matches[1][1] ?? $matches[1][0]) . '", sans-serif;
+			--xttailwind-font-weight-normal: 400;
+			--xttailwind-font-weight-headings: 700;';
+        }
+    } else {
+        $wa->registerAndUseStyle('fontscheme.current', $paramsFontScheme, ['version' => 'auto'], ['rel' => 'lazy-stylesheet']);
+        $this->getPreloadManager()->preload($wa->getAsset('style', 'fontscheme.current')->getUri() . '?' . $this->getMediaVersion(), ['as' => 'style']);
+    }
 }
 
-use Extly\Infrastructure\Service\Cms\Joomla\ScriptHelper;
-use Extly\Infrastructure\Support\HtmlAsset\Asset\InlineScriptTag;
-use Extly\Infrastructure\Support\HtmlAsset\Asset\LinkCriticalStylesheetTag;
-use Extly\Infrastructure\Support\HtmlAsset\Asset\LinkStylesheetTag;
-use Extly\Infrastructure\Support\HtmlAsset\Asset\ScriptTag;
-use Extly\Infrastructure\Support\HtmlAsset\Repository as HtmlAssetRepository;
-use Joomla\CMS\Factory as CMSFactory;
-use Joomla\CMS\HTML\HTMLHelper as CMSHTMLHelper;
-use Joomla\CMS\Uri\Uri as CMSUri;
-use Joomla\CMS\Version as CMSVersion;
+// Enable assets
+$wa->usePreset('template.xttailwind.' . ($this->direction === 'rtl' ? 'rtl' : 'ltr'))
+    ->useStyle('template.active.language')
+    ->useStyle('template.user')
+    ->useScript('template.user')
+    ->addInlineStyle(":root {
+		$fontStyles
+	}");
 
-$app = CMSFactory::getApplication();
-$config = $app->getConfig();
-$document = $app->getDocument();
-$menu = $app->getMenu();
-$menuActive = $menu->getActive();
 
-// The HtmlAssetRepository, where all extensions coordinate the scripts and styles
-$htmlAssetRepository = HtmlAssetRepository::getInstance();
+// Override 'template.active' asset to set correct ltr/rtl dependency
+$wa->registerStyle('template.active', '', [], [], ['template.xttailwind.' . ($this->direction === 'rtl' ? 'rtl' : 'ltr')]);
 
-// Output as HTML5
-$this->setHtml5(true);
+// Browsers support SVG favicons
+$this->addHeadLink(HTMLHelper::_('image', 'joomla-favicon.svg', '', [], true, 1), 'icon', 'rel', ['type' => 'image/svg+xml']);
+$this->addHeadLink(HTMLHelper::_('image', 'favicon.ico', '', [], true, 1), 'alternate icon', 'rel', ['type' => 'image/vnd.microsoft.icon']);
+$this->addHeadLink(HTMLHelper::_('image', 'joomla-favicon-pinned.svg', '', [], true, 1), 'mask-icon', 'rel', ['color' => '#000']);
 
-// Getting params from template
-$params = $app->getTemplate(true)->params;
-
-// Detecting Active Variables
-$option = $app->input->getCmd('option', '');
-$view = $app->input->getCmd('view', '');
-$layout = $app->input->getCmd('layout', '');
-$task = $app->input->getCmd('task', '');
-$itemid = $app->input->getCmd('Itemid', '');
-$siteName = htmlspecialchars($app->get('sitename'), \ENT_QUOTES, 'UTF-8');
-$mediaversion = (new CMSVersion())->getMediaVersion();
-
-// Add template js - JavaScript to be deferred - Removed to Optimize
-// $templateJsFile = CMSHTMLHelper::script('template.js', ['relative' => true, 'pathOnly' => true]);
-// $templateJsFile = $templateJsFile.'?'.$mediaversion;
-// $htmlAssetRepository->push(new ScriptTag(ScriptHelper::addMediaVersion($templateJsFile)));
-
-// Add template.css
-$templateCssFile = CMSHTMLHelper::stylesheet('template.css', ['relative' => true, 'pathOnly' => true]);
-$htmlAssetRepository->push(new LinkCriticalStylesheetTag(ScriptHelper::addMediaVersion($templateCssFile)));
-
-// Additional inline head scripts
-$headScripts = $params->get('headScripts');
-
-if (!empty($headScripts)) {
-    $htmlAssetRepository->push(new InlineScriptTag($headScripts));
-}
-
-$headData = $document->getHeadData();
-
-// The template customization starts here
-
-// Prism - Deferred Stylesheet
-$prismCssFile = CMSHTMLHelper::stylesheet('prism.css', ['relative' => true, 'pathOnly' => true]);
-$htmlAssetRepository->push(new LinkStylesheetTag(ScriptHelper::addMediaVersion($prismCssFile)));
-
-// Prism - Deferred JavaScript
-$prismJsFile = CMSHTMLHelper::script('prism.js', ['relative' => true, 'pathOnly' => true]);
-$htmlAssetRepository->push(new ScriptTag(ScriptHelper::addMediaVersion($prismJsFile)));
-
-$htmlAssetRepository->push(new ScriptTag('https://buttons.github.io/buttons.js'));
-
-$logoTitle = htmlspecialchars($params->get('logoTitle', '@Anibal_Sanchez'));
-$siteDescription = htmlspecialchars($params->get('siteDescription'), \ENT_QUOTES, 'UTF-8');
-
+// Defer font awesome
+$wa->getAsset('style', 'fontawesome')->setAttribute('rel', 'lazy-stylesheet');
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo $this->language; ?>" dir="<?php echo $this->direction; ?>">
-
 <head>
-  <meta http-equiv="Content-Type" content="<?php echo $headData['metaTags']['http-equiv']; ?>">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <base href="<?php echo CMSUri::current(); ?>">
-
-  <jdoc:include type="XTHtmlAssets" />
-
-  <!-- TODO: Support GA and the extra links -->
-  <link rel="preconnect" href="https://api.github.com">
-  <link rel="preconnect" href="https://www.google-analytics.com">
+    <jdoc:include type="metas" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <jdoc:include type="styles" />
+    <jdoc:include type="scripts" />
 </head>
-
-<body class="site <?php echo $option
-    .' view-'.$view
-    .($layout ? ' layout-'.$layout : ' no-layout')
-    .($task ? ' task-'.$task : ' no-task')
-    .($itemid ? ' itemid-'.$itemid : '')
-    .('rtl' === $this->direction ? ' rtl' : '');
-?>">
-
-  <!-- navigation-block -->
-	<div class="navigation-block">
-		<div class="w-full px-4 py-8 lg:px-0">
-			<div class="container mx-auto">
-				<div class="header">
-
-          <!-- logo-block -->
-          <div class="logo-element">
-            <a href="<?php echo $this->baseurl; ?>/" target="_self"
-                title="<?php echo $logoTitle; ?>" rel="home" class="font-bold text-white no-underline">
-                <?php echo $logoTitle; ?>
-            </a>
-            <?php
-                if ($siteDescription !== '' && $siteDescription !== '0') {
-                    echo '<p class="site-description">'.htmlspecialchars($siteDescription, \ENT_COMPAT, 'UTF-8').'</p>';
-                }
-?>
-          </div>
-
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-	<!-- main-container-block -->
-	<div class="main-container-block">
-		<div class="w-full px-4 py-8 lg:px-0">
-			<div class="container mx-auto">
-        <div class="flex flex-wrap sm:flex-nowrap">
-          <div class="w-full">
-            <!-- blog-block -->
-            <div class="blog-block">
-              <!-- Begin Content -->
-              <jdoc:include type="message" />
-              <jdoc:include type="component" />
-              <!-- End Content -->
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- footer-element -->
-      <div class="footer-element">
-        <p>
-          &copy; <?php echo date('Y'); ?> <a a href="<?php echo $this->baseurl; ?>/" target="_self"
-            title="<?php echo $logoTitle; ?>"><?php echo $logoTitle; ?> - <?php echo $siteName; ?></a>
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <jdoc:include type="modules" name="debug" style="none" />
-
-  <jdoc:include type="XTHtmlAssetsBody"  name="body" style="none" />
+<body class="contentpane component <?php echo $this->direction === 'rtl' ? 'rtl' : ''; ?>">
+    <jdoc:include type="message" />
+    <jdoc:include type="component" />
 </body>
-
 </html>
