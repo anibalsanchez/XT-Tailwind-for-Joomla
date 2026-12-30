@@ -1,0 +1,26 @@
+:root {
+  --xttailwind-color-primary: #0f766e;
+  --xttailwind-color-primary-hover: #115e59;
+  --xttailwind-color-accent: #d97706;
+  --xttailwind-color-ink: #0f172a;
+  --xttailwind-color-muted: #475569;
+  --xttailwind-color-surface-soft: #f8fafc;
+  --xttailwind-color-line: #e2e8f0;
+  --template-bg-light: #f8fafc;
+  --template-text-dark: #0f172a;
+  --template-text-light: #ffffff;
+  --template-link-color: #0f766e;
+  --link-color: #0f766e;
+  --link-hover-color: #115e59;
+  --template-special-color: #115e59;
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-800: #134e4a;
+  --color-brand-900: #042f2e;
+}

@@ -1,0 +1,11 @@
+/*! XT Tailwind CSS — RTL stylesheet (Tailwind CSS 4.3). */
+@import "./styles.css";
+
+@layer utilities {
+  [dir="rtl"] .float-start { float: right !important; }
+  [dir="rtl"] .float-end { float: left !important; }
+  [dir="rtl"] .text-end { text-align: left !important; }
+  [dir="rtl"] .dropdown-toggle::after { margin-inline-start: 0; margin-inline-end: 0.35rem; }
+  [dir="rtl"] .back-to-top-link { inset-inline-end: 1.25rem; }
+  [dir="rtl"] .meta-list { margin-inline-start: 0; }
+}

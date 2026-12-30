@@ -1,13 +1,11 @@
 <?php
 
-declare(strict_types=1);
-
 /*
  * @package     XT Tailwind for Joomla
  *
  * @author      Extly, CB. <team@extly.com>
- * @copyright   Copyright (c)2012-2025 Extly, CB. All rights reserved.
- * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL
+ * @copyright   Copyright (c)2012-2026 Extly, CB. All rights reserved.
+ * @license     https://www.gnu.org/licenses/gpl-3.0.html  GNU/GPLv3
  *
  * @see         https://www.extly.com
  */
@@ -15,32 +13,24 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 use Utils\Rector\Rector\LegacyCallToJClassToJModernRector;
 
-require_once '/home/anibalsanchez/7_Projects/Platform/rector-rule-joomla-legacy-to-joomla-modern/src/Rector/LegacyCallToJClassToJModernRector.php';
+require_once __DIR__.'/build/rector/LegacyCallToJClassToJModernRector.php';
 
 return RectorConfig::configure()
     ->withPaths([
-        __DIR__.'/build',
+        __DIR__.'/build/templates',
         __DIR__.'/package',
+        __DIR__.'/scripts',
         __DIR__.'/template',
     ])
     ->withSkip([
-        '*/platform/*',
+        '*/build/rector/*',
         '*/vendor/*',
         '*/node_modules/*',
+        '*/template/media/*',
         '*Legacy*',
-        // __DIR__.'/build/templates/package/script.xtextlynews.php',
     ])
-    ->withPhpSets(php74: true)
-    ->withPreparedSets(
-        codeQuality: true,
-        codingStyle: true,
-        earlyReturn: true,
-        instanceOf: true,
-        naming: true,
-        // TODO: Enable typed properties
-        typeDeclarations: false,
-    )
+    // v10 package gate is PHP >= 8.3; runtime is PHP 8.4
+    ->withPhpSets(php83: true)
     ->withRules([
         LegacyCallToJClassToJModernRector::class,
     ]);
-

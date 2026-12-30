@@ -1,45 +1,35 @@
 {
-  "name": "extension-skeleton-for-joomla",
-  "version": "3.1.0",
-  "description": "A skeleton repository for Extly's Extensions for Joomla.",
-  "main": "webpack.config.js",
+  "name": "xt-tailwind-for-joomla",
+  "version": "10.0.0",
+  "description": "Joomla 6 Cassiopeia-compatible site template built with Tailwind CSS 4.3",
+  "private": true,
+  "type": "module",
+  "main": "scripts/build.mjs",
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
-    "build": "cross-env webpack --mode=production",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node scripts/build.mjs",
+    "build:css": "node scripts/build.mjs --css-only",
+    "coverage": "node scripts/class-coverage.mjs",
+    "verify": "node scripts/verify.mjs",
+    "preflight-check": "php scripts/preflight-check.php",
+    "test": "node scripts/verify.mjs"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anibalsanchez/extension-skeleton-for-joomla.git"
+    "url": "git+https://github.com/anibalsanchez/XT-Tailwind-for-Joomla.git"
   },
-  "keywords": [],
-  "author": "Andrea Gentil - Anibal Sanchez",
-  "license": "GPL-2.0-or-later",
-  "bugs": {
-    "url": "https://github.com/anibalsanchez/extension-skeleton-for-joomla/issues"
-  },
-  "homepage": "https://github.com/anibalsanchez/extension-skeleton-for-joomla#readme",
+  "keywords": [
+    "joomla",
+    "template",
+    "tailwindcss"
+  ],
+  "author": "Extly, CB",
+  "license": "GPL-3.0-or-later",
   "devDependencies": {
-    "@babel/cli": "^7.23.4",
-    "@babel/core": "^7.23.7",
-    "@babel/polyfill": "^7.12.1",
-    "@babel/preset-env": "^7.23.8",
-    "copy-webpack-plugin": "^5.1.2",
-    "cross-env": "^7.0.3",
-    "dotenv-webpack": "^1.8.0",
-    "eslint": "^7.32.0",
-    "eslint-config-airbnb": "^18.2.1",
-    "eslint-plugin-import": "^2.29.1",
-    "eslint-plugin-jsx-a11y": "^6.8.0",
-    "eslint-plugin-react": "^7.33.2",
-    "filemanager-webpack-plugin": "^2.0.5",
-    "fs-extra": "^9.1.0",
-    "glob": "^7.2.3",
-    "moment": "^2.30.1",
-    "serialize-javascript": "^3.1.0",
-    "touch": "^3.1.0",
-    "webpack": "^4.47.0",
-    "webpack-cli": "^3.3.12",
-    "webpack-zip-files-plugin": "^1.0.0"
-  },
-  "browserslist": "> 0.25%, not dead"
+    "@tailwindcss/cli": "4.3.5",
+    "fflate": "^0.8.4",
+    "tailwindcss": "4.3.5"
+  }
 }

@@ -1,0 +1,16 @@
+:root {
+  --xttailwind-color-primary: #4f46e5;
+  --xttailwind-color-primary-hover: #4338ca;
+  --xttailwind-color-accent: #0284c7;
+  --xttailwind-color-ink: #0f172a;
+  --xttailwind-color-muted: #475569;
+  --xttailwind-color-surface-soft: #f8fafc;
+  --xttailwind-color-line: #e2e8f0;
+  --template-bg-light: #f8fafc;
+  --template-text-dark: #0f172a;
+  --template-text-light: #ffffff;
+  --template-link-color: #4f46e5;
+  --link-color: #4f46e5;
+  --link-hover-color: #3730a3;
+  --template-special-color: #4338ca;
+}

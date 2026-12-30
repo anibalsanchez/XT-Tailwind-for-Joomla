@@ -2,253 +2,55 @@
 
 /*
  * @package     XT Tailwind for Joomla
+ *
  * @author      Extly, CB. <team@extly.com>
- * @copyright   Copyright (c)2012-2025 Extly, CB. All rights reserved.
- * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL
+ * @copyright   Copyright (c)2012-2026 Extly, CB. All rights reserved.
+ * @license     https://www.gnu.org/licenses/gpl-3.0.html  GNU/GPLv3
+ *
  * @see         https://www.extly.com
  */
 
+defined('_JEXEC') || exit;
+
+use Joomla\CMS\Installer\InstallerAdapter;
+use Joomla\CMS\Installer\InstallerScriptInterface;
+use Joomla\CMS\Installer\InstallerScriptTrait;
+use Joomla\CMS\Log\Log;
+use Joomla\CMS\Version;
+
 /**
- *  This program is free software: you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation, either version 3 of the License, or
- *  (at your option) any later version.
+ * Joomla 6 installer script for the XT Tailwind template package.
  *
- *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * Fresh installs only: minimum PHP 8.3, minimum Joomla 6.0, no upper bound.
  */
+return new class implements InstallerScriptInterface {
+    use InstallerScriptTrait;
 
-// no direct access
-defined('_JEXEC') || die();
-
-class Pkg_XTTailwindInstallerScript
-{
-    /**
-     * The name of our package, e.g. pkg_example. Used for dependency tracking.
-     *
-     * @var string
-     */
-    protected $packageName = 'pkg_xttailwind';
-
-    /**
-     * The minimum PHP version required to install this extension.
-     *
-     * @var string
-     */
-    protected $minimumPHPVersion = '8.0.0';
-
-    /**
-     * The minimum Joomla! version required to install this extension.
-     *
-     * @var string
-     */
-    protected $minimumJoomlaVersion = '3.8.0';
-
-    /**
-     * The maximum Joomla! version this extension can be installed on.
-     *
-     * @var string
-     */
-    protected $maximumJoomlaVersion = '6.99.99';
-
-    /**
-     * A list of extensions (modules, plugins) to enable after installation. Each item has four values, in this order:
-     * type (plugin, module, ...), name (of the extension), client (0=site, 1=admin), group (for plugins).
-     *
-     * @var array
-     */
-    protected $extensionsToEnable = [
-        // ['plugin', 'xxx', 1, 'xttailwind'],
-    ];
-
-    /**
-     * =================================================================================================================
-     * DO NOT EDIT BELOW THIS LINE
-     * =================================================================================================================.
-     *
-     * @param mixed $type
-     * @param mixed $parent
-     */
-
-    /**
-     * Joomla! pre-flight event. This runs before Joomla! installs or updates the package. This is our last chance to
-     * tell Joomla! if it should abort the installation.
-     *
-     * In here we'll try to install FOF. We have to do that before installing the component since it's using an
-     * installation script extending FOF's InstallScript class. We can't use a <file> tag in the manifest to install FOF
-     * since the FOF installation is expected to fail if a newer version of FOF is already installed on the site.
-     *
-     * @param string                    $type   Installation type (install, update, discover_install)
-     * @param \JInstallerAdapterPackage $parent Parent object
-     *
-     * @return bool True to let the installation proceed, false to halt the installation
-     */
-    public function preflight($type, $parent)
+    public static function isSupported(string $phpVersion, string $joomlaVersion): bool
     {
-        // Check the minimum PHP version
-        if (!version_compare(PHP_VERSION, $this->minimumPHPVersion, 'ge')) {
-            $msg = sprintf('<p>You need PHP %s or later to install this package</p>', $this->minimumPHPVersion);
-            \Joomla\CMS\Log\Log::add($msg, \Joomla\CMS\Log\Log::WARNING, 'jerror');
+        return version_compare($phpVersion, '8.3', '>=')
+            && version_compare($joomlaVersion, '6.0', '>=');
+    }
 
-            return false;
-        }
+    public function preflight(string $type, InstallerAdapter $adapter): bool
+    {
+        $this->extension = $adapter->getName();
+        $this->minimumPhp = '8.3';
+        $this->minimumJoomla = '6.0';
 
-        // Check the minimum Joomla! version
-        if (!version_compare(JVERSION, $this->minimumJoomlaVersion, 'ge')) {
-            $msg = sprintf('<p>You need Joomla! %s or later to install this component</p>', $this->minimumJoomlaVersion);
-            \Joomla\CMS\Log\Log::add($msg, \Joomla\CMS\Log\Log::WARNING, 'jerror');
+        $phpVersion = \PHP_VERSION;
+        $joomlaVersion = Version::MAJOR_VERSION.'.'.Version::MINOR_VERSION.'.'.Version::PATCH_VERSION;
 
-            return false;
-        }
-
-        // Check the maximum Joomla! version
-        if (!version_compare(JVERSION, $this->maximumJoomlaVersion, 'le')) {
-            $msg = sprintf('<p>You need Joomla! %s or earlier to install this component</p>', $this->maximumJoomlaVersion);
-            \Joomla\CMS\Log\Log::add($msg, \Joomla\CMS\Log\Log::WARNING, 'jerror');
+        if (!self::isSupported($phpVersion, $joomlaVersion)) {
+            Log::add(
+                sprintf('XT Tailwind requires PHP %s+ and Joomla %s+ (detected PHP %s, Joomla %s).', $this->minimumPhp, $this->minimumJoomla, $phpVersion, $joomlaVersion),
+                Log::WARNING,
+                'jerror'
+            );
 
             return false;
         }
 
         return true;
     }
-
-    /**
-     * Runs after install, update or discover_update. In other words, it executes after Joomla! has finished installing
-     * or updating your component. This is the last chance you've got to perform any additional installations, clean-up,
-     * database updates and similar housekeeping functions.
-     *
-     * @param string                      $type   install, update or discover_update
-     * @param \JInstallerAdapterComponent $parent Parent object
-     */
-    public function postflight($type, $parent)
-    {
-        /**
-         * Clean the cache after installing the package.
-         *
-         * See bug report https://github.com/joomla/joomla-cms/issues/16147
-         */
-        $conf = \Joomla\CMS\Factory::getConfig();
-        $clearGroups = ['_system', 'com_modules', 'mod_menu', 'com_plugins', 'com_modules'];
-        $cacheClients = [0, 1];
-
-        foreach ($clearGroups as $clearGroup) {
-            foreach ($cacheClients as $cacheClient) {
-                try {
-                    $options = [
-                        'defaultgroup' => $clearGroup,
-                        'cachebase' => ($cacheClient !== 0) ? JPATH_ADMINISTRATOR.'/cache' : $conf->get('cache_path', JPATH_SITE.'/cache'),
-                    ];
-
-                    /** @var JCache $cache */
-                    $cache = \Joomla\CMS\Cache\Cache::getInstance('callback', $options);
-                    $cache->clean();
-
-                    // FIX AfterCleanCacheEvent::onSetResult(): Argument #1 ($value) must be of type bool, null given
-                    $options['result'] = true;
-                } catch (Exception $exception) {
-                    $options['result'] = false;
-                }
-
-                // Trigger the onContentCleanCache event.
-                try {
-                    \Joomla\CMS\Factory::getApplication()->triggerEvent('onContentCleanCache', $options);
-                } catch (Exception $e) {
-                    // Suck it up
-                }
-            }
-        }
-    }
-
-    /**
-     * Tuns on installation (but not on upgrade). This happens in install and discover_install installation routes.
-     *
-     * @param \JInstallerAdapterPackage $parent Parent object
-     *
-     * @return bool
-     */
-    public function install($parent)
-    {
-        // Enable the extensions we need to install
-        $this->enableExtensions();
-
-        return true;
-    }
-
-    /**
-     * Runs on uninstallation.
-     *
-     * @param \JInstallerAdapterPackage $parent Parent object
-     *
-     * @return bool
-     */
-    public function uninstall($parent)
-    {
-        return true;
-    }
-
-    /**
-     * Enable modules and plugins after installing them.
-     */
-    private function enableExtensions()
-    {
-        $db = \Joomla\CMS\Factory::getDbo();
-
-        foreach ($this->extensionsToEnable as $extensionToEnable) {
-            $this->enableExtension($extensionToEnable[0], $extensionToEnable[1], $extensionToEnable[2], $extensionToEnable[3]);
-        }
-    }
-
-    /**
-     * Enable an extension.
-     *
-     * @param string $type   the extension type
-     * @param string $name   the name of the extension (the element field)
-     * @param int    $client the application id (0: Joomla CMS site; 1: Joomla CMS administrator)
-     * @param string $group  the extension group (for plugins)
-     */
-    private function enableExtension($type, $name, $client = 1, $group = null)
-    {
-        $db = \Joomla\CMS\Factory::getDbo();
-
-        $query = $db->getQuery(true)
-            ->update('#__extensions')
-            ->set($db->qn('enabled').' = '.$db->q(1))
-            ->where('type = '.$db->quote($type))
-            ->where('element = '.$db->quote($name));
-
-        switch ($type) {
-            case 'plugin':
-                // Plugins have a folder but not a client
-                $query->where('folder = '.$db->quote($group));
-
-                break;
-            case 'language':
-            case 'module':
-            case 'template':
-                // Languages, modules and templates have a client but not a folder
-                $client = \Joomla\CMS\Application\ApplicationHelper::getClientInfo($client, true);
-                $query->where('client_id = '.(int) $client->id);
-
-                break;
-            default:
-            case 'library':
-            case 'package':
-            case 'component':
-                // Components, packages and libraries don't have a folder or client.
-                // Included for completeness.
-                break;
-        }
-
-        $db->setQuery($query);
-
-        try {
-            $db->execute();
-        } catch (\Exception $exception) {
-        }
-    }
-}
+};
